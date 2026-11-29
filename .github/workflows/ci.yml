@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      # exit 5 = no tests collected yet; allowed until M0 tests land
+      - run: pytest -q || [ $? -eq 5 ]
+
+  # go job added at M4 (go vet, go test -race, arm64 build)

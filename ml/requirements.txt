@@ -1,0 +1,6 @@
+# torch: install first from CUDA index, see README
+ultralytics>=8.3
+opencv-python
+onnx
+onnxruntime-gpu
+mlflow

@@ -1,0 +1,42 @@
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# data + artifacts (too big for git)
+data/
+datasets/
+runs/
+mlruns/
+wandb/
+*.pt
+*.onnx
+*.engine
+*.mp4
+
+# go
+/bin/
+*.exe
+
+# misc
+.env
+.vscode/
+.idea/
+.DS_Store
+
+# AI / Claude (local only)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.skill/
+AGENTS.md
+.cursor/
+.cursorrules
+.aider*
+.copilot/
+EdgeLoop*Project Overview.pdf
