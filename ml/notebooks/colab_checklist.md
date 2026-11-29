@@ -50,17 +50,25 @@ shutil.rmtree(mini, ignore_errors=True)
 imgs = sorted((src / "images/val").glob("*.jpg"))[:5]
 for im in imgs:
     shutil.copy(im, mini / "images/val" / im.name)
-    shutil.copy(src / "labels/val" / (im.stem + ".txt"), mini / "labels/val" / (im.stem + ".txt"))
+    shutil.copy(
+        src / "labels/val" / (im.stem + ".txt"),
+        mini / "labels/val" / (im.stem + ".txt"),
+    )
 
 bad = mini / "labels/val" / (imgs[0].stem + ".txt")
 with open(bad, "a") as f:
-    f.write("10 0.5 0.5 0.1 0.1\n")   # fake class 10
+    f.write("10 0.5 0.5 0.1 0.1\n")  # fake class 10
 
-yaml_txt = open("visdrone.yaml").read().replace("path: VisDrone", f"path: {mini}") \
+yaml_txt = (
+    open("visdrone.yaml")
+    .read()
+    .replace("path: VisDrone", f"path: {mini}")
     .replace("train: images/train", "train: images/val")
+)
 open("mini.yaml", "w").write(yaml_txt)
 
 from ultralytics import YOLO
+
 YOLO("yolo26n.pt").val(data="mini.yaml", imgsz=640, batch=1)
 ```
 
@@ -82,7 +90,7 @@ for f in files:
     W, H = Image.open(f.replace("labels", "images").replace(".txt", ".jpg")).size
     img_w.append(W)
     for line in open(f):
-        box_w.append(float(line.split()[3]) * W)   # normalized w -> pixels
+        box_w.append(float(line.split()[3]) * W)  # normalized w -> pixels
 
 print("image width  median:", statistics.median(img_w))
 print("box width px median:", statistics.median(box_w))
