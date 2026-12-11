@@ -1,16 +1,15 @@
 import argparse
 import hashlib
-import json
-import os
 import platform
 import time
 from pathlib import Path
-from typing import Any
 
 import cv2
 import numpy as np
 import torch
 from ultralytics import YOLO
+
+from inference.flagging import split_by_conf, write_atomic
 
 
 def load_frames(source_dir: str | Path) -> list[Path]:
@@ -20,39 +19,6 @@ def load_frames(source_dir: str | Path) -> list[Path]:
     if not src.is_dir():
         raise FileNotFoundError(f"Source dir not found: {src}")
     return sorted(p for p in src.iterdir() if p.suffix.lower() in valid_exts)
-
-
-def split_by_conf(
-    xyxy_list: list[list[float]],
-    conf_list: list[float],
-    cls_list: list[float],
-    names: dict[int, str],
-    low: float,
-    high: float,
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    keep: list[dict[str, Any]] = []
-    flag: list[dict[str, Any]] = []
-    for box, conf, cls_id in zip(xyxy_list, conf_list, cls_list):
-        cid = int(cls_id)
-        record = {
-            "class_id": cid,
-            "class_name": names.get(cid, str(cid)),
-            "confidence": round(float(conf), 4),
-            "xyxy": [round(float(v), 2) for v in box],
-        }
-        if conf >= high:
-            keep.append(record)
-        elif low <= conf < high:
-            flag.append(record)
-    return keep, flag
-
-
-def write_atomic(target_path: Path, payload: dict[str, Any]) -> None:
-    target_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = target_path.with_suffix(target_path.suffix + ".tmp")
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
-    os.replace(tmp_path, target_path)
 
 
 def sha256_prefix(path: str | Path, n: int = 12) -> str:

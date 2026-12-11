@@ -17,6 +17,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: ruff format --check .
+      - run: nbstripout --verify --extra-keys "metadata.colab metadata.accelerator cell.metadata.colab cell.metadata.outputId" ml/notebooks/*.ipynb
       
       # exit 5 = no tests collected yet; allowed until M0 tests land
       - run: pytest -q || [ $? -eq 5 ]
