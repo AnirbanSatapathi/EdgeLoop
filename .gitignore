@@ -40,3 +40,6 @@ AGENTS.md
 .aider*
 .copilot/
 EdgeLoop*Project Overview.pdf
+
+# local review-only artifacts
+_review/
